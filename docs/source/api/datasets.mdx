@@ -39,8 +39,8 @@ from lerobot.datasets.paimon_backend import prepare_paimon_dataset
 
 catalog_options = {"warehouse": "/data/robot_lake"}
 conn = pm.connect(options=catalog_options)
-conn.load_from_lerobot("robot_frames", "/data/lerobot_v3")
-conn.create_lerobot_tag("robot_frames", "training-v1")
+conn.load_from_lerobot("robot", "/data/lerobot_v3")
+conn.create_lerobot_tag("robot", "training-v1")
 
 prepare_paimon_dataset(
     "/data/paimon_training",
@@ -50,12 +50,15 @@ prepare_paimon_dataset(
 )
 ```
 
+The `robot` table group stores its frame rows in `robot_frames`.
 Only `meta/` and the catalog/table/tag reference (`paimon.json`) are saved locally.
 Frame rows and media stay in Paimon. Remote catalogs are supported; supply credentials
 through the environment because catalog options are saved in `paimon.json`.
 Use a new tag and metadata directory for each training version.
 
-Train with the prepared directory; the backend is selected automatically:
+LeRobot selects the Paimon reader from the prepared directory. For RGB video, pass
+`--dataset.video_backend=pyav` or `--dataset.video_backend=torchcodec` to select the decoder.
+Omitting the option uses LeRobot's default.
 
 ```bash
 lerobot-train \

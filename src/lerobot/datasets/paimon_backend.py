@@ -96,6 +96,7 @@ class PaimonDatasetReader(BaseDatasetReader):
         delta_timestamps: dict[str, list[float]] | None = None,
         image_transforms: Callable | None = None,
         tolerance_s: float = 1e-4,
+        video_backend: str | None = None,
         revision: str | None = None,
         return_uint8: bool = False,
         depth_output_unit: str = "mm",
@@ -116,6 +117,8 @@ class PaimonDatasetReader(BaseDatasetReader):
             episodes=episodes,
             delta_timestamps=delta_timestamps,
             tolerance_s=tolerance_s,
+            # Match LeRobot's deprecated alias before handing the name to PyPaimon.
+            video_backend="pyav" if video_backend == "video_reader" else video_backend,
             return_uint8=return_uint8,
         )
         # Reject stale metadata rather than train with incorrect normalization or boundaries.
@@ -159,3 +162,4 @@ class PaimonDatasetReader(BaseDatasetReader):
 
 
 DATASET_READER = PaimonDatasetReader
+SUPPORTS_VIDEO_BACKEND = True
