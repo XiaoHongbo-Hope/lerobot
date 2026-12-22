@@ -303,6 +303,7 @@ class LeRobotDataset(torch.utils.data.Dataset):
                 "delta_timestamps": delta_timestamps,
                 "image_transforms": image_transforms,
                 "tolerance_s": tolerance_s,
+                "video_backend": self._video_backend,
                 "return_uint8": return_uint8,
                 "depth_output_unit": depth_output_unit,
                 "revision": revision,

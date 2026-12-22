@@ -41,7 +41,8 @@ DEFAULT_STORAGE_FORMAT = "lerobot"
 # the keyword arguments ``meta``, ``root``, ``episodes``, ``delta_timestamps``,
 # ``image_transforms``, ``tolerance_s``, ``revision``, ``return_uint8``,
 # ``depth_output_unit`` and ``token``) and a ``localize_root`` hook for
-# object-store roots.
+# object-store roots. Modules declaring ``SUPPORTS_VIDEO_BACKEND = True`` also
+# receive ``video_backend``.
 _DATASET_READER_MODULES: dict[str, str] = {}
 
 
@@ -108,7 +109,10 @@ def make_dataset_reader(storage_format: str, **kwargs) -> BaseDatasetReader:
         from .dataset_reader import DatasetReader  # noqa: PLC0415  (import cycle)
 
         return DatasetReader(**kwargs)
-    return _reader_module(storage_format).DATASET_READER(**kwargs)
+    module = _reader_module(storage_format)
+    if not getattr(module, "SUPPORTS_VIDEO_BACKEND", False):
+        kwargs.pop("video_backend", None)
+    return module.DATASET_READER(**kwargs)
 
 
 def localize_remote_root(

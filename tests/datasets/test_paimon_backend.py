@@ -63,10 +63,10 @@ def dataset_root(tmp_path, request):
     dataset.finalize()
     options = {"warehouse": str(tmp_path / "warehouse")}
     conn = pm.connect(options=options)
-    conn.load_from_lerobot("frames", source)
-    conn.create_lerobot_tag("frames", "train")
+    conn.load_from_lerobot("robot", source)
+    conn.create_lerobot_tag("robot", "train")
     root = prepare_paimon_dataset(
-        tmp_path / "paimon", table="frames", catalog_options=options, tag_name="train"
+        tmp_path / "paimon", table="robot_frames", catalog_options=options, tag_name="train"
     )
     return source, root
 
@@ -100,6 +100,23 @@ def test_matches_default_dataset(dataset_root, episodes, return_uint8):
     torch.testing.assert_close(restored[0]["action"], actual[0]["action"])
     actual.reader.close()
     restored.reader.close()
+
+
+@pytest.mark.parametrize("backend", ["pyav", "video_reader"])
+def test_video_backend(dataset_root, backend):
+    _, root = dataset_root
+    dataset = LeRobotDataset("test/paimon", root=root, video_backend=backend)
+    try:
+        assert dataset.reader._dataset.reader.video_backend == "pyav"
+        assert dataset[0]["observation.images.front"].shape == (3, 8, 10)
+    finally:
+        dataset.reader.close()
+
+
+def test_invalid_video_backend(dataset_root):
+    _, root = dataset_root
+    with pytest.raises(ValueError, match="video_backend"):
+        LeRobotDataset("test/paimon", root=root, video_backend="invalid")
 
 
 def test_dataloader_training_step(dataset_root):
